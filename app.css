@@ -10,3 +10,4 @@ button,a{font:inherit;color:inherit}button{cursor:pointer;border:0;background:no
 #say{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:8;background:var(--ink);color:#fff;border-radius:99px;padding:8px 18px;font-weight:700;white-space:nowrap}#say:empty{display:none}
 #gate{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}#gate h1{font-size:clamp(44px,12vw,88px);font-weight:900;line-height:1.1}#gate p{margin:16px 0 22px;font-size:18px;font-weight:700}#gate .go{font-size:19px;min-height:58px;padding:0 30px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#gate input{display:block;width:min(320px,80vw);min-height:54px;margin:0 auto 14px;border:0;border-radius:16px;padding:0 16px;font:700 17px Inter,sans-serif;text-align:center}#gate .bk{min-height:54px;padding:0 20px;font-weight:900}
