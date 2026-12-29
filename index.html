@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>玩具前哨</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"><style>
+main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+#t{display:flex;gap:8px;padding:0 14px;max-width:560px;width:100%;margin:auto}#t button{flex:1;min-height:46px;border-radius:99px;font-weight:900;font-size:17px}#t button[aria-pressed=true]{background:var(--ink);color:#fff}
+#r{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px;scroll-padding:0 14px;scrollbar-width:none}#r::-webkit-scrollbar{display:none}
+.c{flex:0 0 min(100%,calc((100dvh - 150px)*.8));scroll-snap-align:center;position:relative;border-radius:26px;overflow:hidden;background:#fff}
+.c img{width:100%;height:100%;object-fit:cover;display:block}.c.w img{object-fit:contain;padding:0 4% 30%}
+.c .i{position:absolute;inset:auto 0 0;padding:70px 20px 18px;color:#fff;background:linear-gradient(transparent,#000000d9 58%)}
+.c h2{font-size:clamp(24px,7vw,34px);line-height:1.12;font-weight:900}.c p{font-size:17px;font-weight:700;margin-top:4px}
+.c .p{position:absolute;left:14px;top:14px;background:var(--red);color:#fff;border-radius:16px;padding:6px 14px;font-weight:900;font-size:26px;line-height:1.15}.c .p.x{background:var(--ink);font-size:18px}
+.c .d{position:absolute;right:14px;top:14px;background:#fff;border-radius:16px;min-height:44px;display:grid;place-items:center;padding:0 16px;font-weight:900}
+#k{padding:0 14px;max-width:560px;width:100%;margin:auto}.e{margin:auto;font-weight:900;font-size:22px;text-align:center}
+@media(orientation:landscape) and (max-height:520px){main{grid-template:"t r" auto "k r" 1fr/180px minmax(0,1fr);gap:8px;padding:8px}#t{grid-area:t;flex-direction:column;padding:0;margin:0}#t button{min-height:38px;flex:none}#k{grid-area:k;padding:0;margin:0;align-self:end}#k .marks{grid-template-columns:1fr;gap:6px}#k button{min-height:42px;font-size:16px}#r{grid-area:r;padding:0}.c{flex-basis:min(100%,calc(100dvh*1.15))}.c.w img{padding:0 4% 22%}}
+</style></head><body><main><nav id="t"></nav><div id="r" tabindex="0" aria-label="左右滑看玩具"></div><div id="k"></div></main><div id="say" role="status"></div><script src="config.js"></script><script src="app.js"></script><script>{
+let tab='soon',cur='';const r=$('r'),any=i=>mk(i.id,'bro')==='buy'||mk(i.id,'sis')==='buy';
+const F_={soon:['快要爆',i=>i.st==='soon'||i.st==='new'],hot:['正在爆',i=>i.st==='hot'],buy:['想進',any]};
+const L=()=>seen().filter(F_[tab][1]);
+function tabs(){$('t').innerHTML=Object.entries(F_).map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===tab}">${v[0]} ${seen().filter(v[1]).length}</button>`).join('')}
+function keys(){$('k').innerHTML=cur?`<div class="marks">${markBtns(cur)}</div>`:''}
+function feed(){const a=L();r.innerHTML=a.map(i=>`<article class="c ${/lil|nyan|meat/.test(i.id)?'w':''}" data-i="${esc(i.id)}">${photo(i)}${i.p?`<span class="p">¥${esc(i.p)}</span>`:i.lic==='ip'?'<span class="p x">要正版</span>':''}<a class="d" href="track.html#${esc(i.id)}">詳細</a><div class="i"><h2>${esc(i.n)}</h2><p>${esc(i.s)}</p></div></article>`).join('')||'<p class="e">還沒有。看到喜歡的就按「想進」。</p>';r.scrollLeft=0;cur=a[0]?.id||'';keys()}
+let q;r.onscroll=()=>{clearTimeout(q);q=setTimeout(()=>{const m=r.getBoundingClientRect(),x=m.left+m.width/2;let b,n=1e9;for(const c of r.querySelectorAll('.c')){const g=c.getBoundingClientRect(),z=Math.abs(g.left+g.width/2-x);if(z<n)n=z,b=c}if(r.scrollLeft<8)b=r.querySelector('.c');if(b&&b.dataset.i!==cur){cur=b.dataset.i;keys()}},60)};
+r.onclick=e=>{const c=e.target.closest('.c');if(c&&!e.target.closest('a')&&c.dataset.i!==cur){c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});cur=c.dataset.i;keys()}};
+$('t').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;tabs();feed()}};$('k').onclick=e=>{const m=e.target.dataset.m;if(m)setMark(cur,m)};
+onkeydown=e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(!s)return;e.preventDefault();const a=[...r.querySelectorAll('.c')],n=a[a.findIndex(c=>c.dataset.i===cur)+s];n?.click()};
+onMarks=()=>{tabs();if(tab==='buy'&&!L().some(i=>i.id===cur)||tab==='buy'&&r.querySelectorAll('.c').length!==L().length)feed();else keys()};
+boot(()=>{window.redraw=()=>{tabs();feed()};redraw()})
+}</script></body></html>
