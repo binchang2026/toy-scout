@@ -3,7 +3,7 @@ main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1
 #t{display:flex;gap:8px;padding:0 14px;max-width:560px;width:100%;margin:auto}#t button{flex:1;min-height:46px;border-radius:99px;font-weight:900;font-size:17px}#t .v{background:var(--red);color:#fff}#t button{white-space:nowrap;padding:0 4px}#t button[aria-pressed=true]{background:var(--ink);color:#fff}
 #r{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px;scroll-padding:0 14px;scrollbar-width:none}#r::-webkit-scrollbar{display:none}
 .c{flex:0 0 min(100%,calc((100dvh - 150px)*.8));scroll-snap-align:center;position:relative;border-radius:26px;overflow:hidden;background:#fff}
-.c img{width:100%;height:100%;object-fit:cover;display:block}.c.w img{object-fit:contain;padding:0 4% 30%}
+.c img{width:100%;height:100%;object-fit:cover;display:block}.c.on{box-shadow:inset 0 0 0 6px var(--blue)}.c.on::after{content:'';position:absolute;inset:0;border:6px solid var(--blue);border-radius:26px;pointer-events:none}@media(max-width:560px){.c.on::after{display:none}.c.on{box-shadow:none}}.c.w img{object-fit:contain;padding:0 4% 30%}
 .c .i{position:absolute;inset:auto 0 0;padding:70px 20px 18px;color:#fff;background:linear-gradient(transparent,#000000d9 58%)}
 .c h2{font-size:clamp(24px,7vw,34px);line-height:1.12;font-weight:900}.c p{font-size:17px;font-weight:700;margin-top:4px}
 .c .p{position:absolute;left:14px;top:14px;background:var(--red);color:#fff;border-radius:16px;padding:6px 14px;font-weight:900;font-size:26px;line-height:1.15}.c .p.x{background:var(--ink);font-size:18px}
@@ -15,7 +15,7 @@ let tab='soon',cur='';const r=$('r'),any=i=>mk(i.id,'bro')==='buy'||mk(i.id,'sis
 const F_={soon:['快要爆',i=>i.st==='soon'||i.st==='new'],hot:['正在爆',i=>i.st==='hot'],buy:['想進',any]};
 const L=()=>seen().filter(F_[tab][1]);
 function tabs(){$('t').innerHTML=Object.entries(F_).map(([k,v])=>`<button data-t="${k}" aria-pressed="${k===tab}">${v[0]} ${seen().filter(v[1]).length}</button>`).join('')+(role==='bro'&&!window.sis?'<button data-v="1" class="v">加妹妹</button>':'')}
-function keys(){$('k').innerHTML=cur?`<div class="marks">${markBtns(cur)}</div>`:''}
+function keys(){r.querySelectorAll('.c').forEach(c=>c.classList.toggle('on',c.dataset.i===cur));$('k').innerHTML=cur?`<div class="marks">${markBtns(cur)}</div>`:''}
 function feed(){const a=L();r.innerHTML=a.map(i=>`<article class="c ${/lil|nyan|meat/.test(i.id)?'w':''}" data-i="${esc(i.id)}">${photo(i)}${i.p?`<span class="p">¥${esc(i.p)}</span>`:i.lic==='ip'?'<span class="p x">要正版</span>':''}<a class="d" href="track.html#${esc(i.id)}">詳細</a><div class="i"><h2>${esc(i.n)}</h2><p>${esc(i.s)}</p></div></article>`).join('')||'<p class="e">還沒有。看到喜歡的就按「想進」。</p>';r.scrollLeft=0;cur=a[0]?.id||'';keys()}
 let q;r.onscroll=()=>{clearTimeout(q);q=setTimeout(()=>{const m=r.getBoundingClientRect(),x=m.left+m.width/2;let b,n=1e9;for(const c of r.querySelectorAll('.c')){const g=c.getBoundingClientRect(),z=Math.abs(g.left+g.width/2-x);if(z<n)n=z,b=c}if(r.scrollLeft<8)b=r.querySelector('.c');if(b&&b.dataset.i!==cur){cur=b.dataset.i;keys()}},60)};
 r.onclick=e=>{const c=e.target.closest('.c');if(c&&!e.target.closest('a')&&c.dataset.i!==cur){c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});cur=c.dataset.i;keys()}};
