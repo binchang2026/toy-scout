@@ -30,8 +30,12 @@ async function boot(cb){
     stop.push(S.onSnapshot(S.doc(db,'data','main'),x=>{if(!x.exists()){gate('還沒有資料，等第一次更新。');return}D=JSON.parse(x.data().json);$('gate')?.remove();if(!drawn){drawn=true;cb()}else window.redraw?.()},()=>{}),
      S.onSnapshot(S.collection(db,'marks'),x=>{ready=true;const m={};x.docs.forEach(d=>m[d.id]=d.data());M=m;if(drawn)onMarks()},()=>say('選擇讀不到')))
     window.publishFiles=async(main,shop)=>{JSON.parse(main);JSON.parse(shop);const at=new Date().toISOString(),b=S.writeBatch(db);b.set(S.doc(db,'data','main'),{json:main,at});b.set(S.doc(db,'data','shop'),{json:shop,at});await b.commit();return at};
+    window.publishTalk=async a=>{const b=S.writeBatch(db),at=new Date().toISOString();for(const x of a){if(!x.on||!x.t)throw Error('格式不對');b.set(S.doc(S.collection(db,'talk')),{on:x.on,by:'ai',t:String(x.t).slice(0,900),rate:x.rate||'',at});if(x.rate&&x.post)b.update(S.doc(db,'posts',x.on),{rate:x.rate})}await b.commit();return a.length};
    }catch(e){gate(e.code==='permission-denied'?`${u.email} 沒有開通。請換帳號登入。`:'讀不到資料，請重新整理。','換帳號').onclick=async()=>{await U.signOut(au);login()}}
    window.signOutNow=()=>U.signOut(au)})
  }catch(e){gate('連不上，請重新整理。')}}
+let last={},lastSeen=()=>{try{return localStorage.getItem('talkSeen')||''}catch{return''}};
+function markSeen(){try{localStorage.setItem('talkSeen',new Date().toISOString())}catch{}}
+function watchTalk(cb){for(const c of['posts','talk'])F.onSnapshot(F.query(F.collection(db,c),F.orderBy('at','desc'),F.limit(1)),s=>{const x=s.docs[0]?.data();last[c]=x&&x.by!==me?x.at:'';cb(['posts','talk'].some(k=>(last[k]||'')>lastSeen()))},()=>{})}
 const markBtns=id=>Object.entries(MK).map(([k,t])=>`<button data-m="${k}" aria-pressed="${mk(id)===k}">${t}</button>`).join('');
 const other=id=>{const o=mk(id,me==='bro'?'sis':'bro');return o?`${me==='bro'?'妹妹':'哥哥'}選了「${MK[o]}」`:''};
